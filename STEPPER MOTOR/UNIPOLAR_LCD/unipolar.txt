@@ -1,0 +1,55 @@
+// --- LCD connections ---
+sbit LCD_RS at RB0_bit;
+sbit LCD_EN at RB1_bit;
+sbit LCD_D4 at RB2_bit;
+sbit LCD_D5 at RB3_bit;
+sbit LCD_D6 at RB4_bit;
+sbit LCD_D7 at RB5_bit;
+
+sbit LCD_RS_Direction at TRISB0_bit;
+sbit LCD_EN_Direction at TRISB1_bit;
+sbit LCD_D4_Direction at TRISB2_bit;
+sbit LCD_D5_Direction at TRISB3_bit;
+sbit LCD_D6_Direction at TRISB4_bit;
+sbit LCD_D7_Direction at TRISB5_bit;
+// ------------------------
+
+// Unipolar Stepper Motor - Wave Drive Sequence
+void Stepper_Clockwise() {
+    PORTC = 0x01; delay_ms(1000);  // Coil A1 energized
+    PORTC = 0x02; delay_ms(1000);  // Coil B1 energized
+    PORTC = 0x04; delay_ms(1000);  // Coil A2 energized
+    PORTC = 0x08; delay_ms(1000);  // Coil B2 energized
+}
+
+// Unipolar Stepper Motor - Reverse Wave Drive Sequence
+void Stepper_Anticlockwise() {
+    PORTC = 0x08; delay_ms(1000);  // Coil B2 energized
+    PORTC = 0x04; delay_ms(1000);  // Coil A2 energized
+    PORTC = 0x02; delay_ms(1000);  // Coil B1 energized
+    PORTC = 0x01; delay_ms(1000);  // Coil A1 energized
+}
+
+void main() {
+    TRISC = 0x00;   // Stepper motor output
+    TRISD.RD7 = 1;  // RD7 as input (switch)
+    PORTC = 0x00;
+
+    Lcd_Init();              // Initialize LCD
+    Lcd_Cmd(_LCD_CLEAR);     // Clear display
+    Lcd_Cmd(_LCD_CURSOR_OFF);
+
+    while (1) {
+        if (PORTD.RD7 == 0) {   // Switch OFF ? Clockwise
+            Lcd_Cmd(_LCD_CLEAR);
+            Lcd_Out(1, 1, "CLOCKWISE");
+            Stepper_Clockwise();
+        }
+        else {                  // Switch ON ? Anticlockwise
+            Lcd_Cmd(_LCD_CLEAR);
+            Lcd_Out(1, 1, "ANTICLOCKWISE");
+            Stepper_Anticlockwise();
+        }
+        delay_ms(200);
+    }
+}

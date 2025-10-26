@@ -1,0 +1,66 @@
+unsigned char current_floor = 0;
+unsigned char target_floor = 0;
+unsigned char last_direction = 0;
+
+void check_floor_buttons() {
+    if(PORTD.RD3 == 1) {
+        target_floor = 0;
+        Delay_ms(200);
+    }
+    else if(PORTD.RD2 == 1) {
+        target_floor = 1;
+        Delay_ms(200);
+    }
+    else if(PORTD.RD1 == 1) {
+        target_floor = 2;
+        Delay_ms(200);
+    }
+    else if(PORTD.RD0 == 1) {
+        target_floor = 3;
+        Delay_ms(200);
+    }
+}
+
+void main() {
+    TRISB = 0x00;
+    TRISD.RD0 = 1;
+    TRISD.RD1 = 1;
+    TRISD.RD2 = 1;
+    TRISD.RD3 = 1;
+    TRISD.RD6 = 1;
+    PORTB = 0x00;
+    ADCON1 = 0x06;
+
+    current_floor = 0;
+    target_floor = 0;
+    PORTB = current_floor;
+
+    while(1) {
+        check_floor_buttons();
+
+        if(current_floor < target_floor) {
+            if(last_direction != 0) {
+                last_direction = 0;
+                Delay_ms(300);
+            }
+
+            PORTB = current_floor;
+            Delay_ms(1000);
+            current_floor++;
+        }
+        else if(current_floor > target_floor) {
+            if(last_direction != 1) {
+                last_direction = 1;
+                Delay_ms(300);
+            }
+
+            PORTB = current_floor;
+            Delay_ms(1000);
+            current_floor--;
+        }
+        else {
+            PORTB = current_floor;
+            Delay_ms(100);
+        }
+    }
+}

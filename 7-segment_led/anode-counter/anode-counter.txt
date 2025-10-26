@@ -1,0 +1,36 @@
+unsigned char count = 0;
+unsigned char last_direction = 0;
+
+void main() {
+    TRISB = 0x00;
+    TRISD.RD6 = 1;
+    PORTB = 0x00;
+    ADCON1 = 0x06;
+    
+    while(1) {
+        if(PORTD.RD6 == 0) {
+            if(last_direction != 0) {
+                last_direction = 0;
+                Delay_ms(300);
+            }
+            
+            PORTB = count;
+            Delay_ms(500);
+            
+            count++;
+            if(count > 9) count = 0;
+        }
+        else {
+            if(last_direction != 1) {
+                last_direction = 1;
+                Delay_ms(300);
+            }
+            
+            PORTB = count;
+            Delay_ms(500);
+            
+            if(count == 0) count = 9;
+            else count--;
+        }
+    }
+}
